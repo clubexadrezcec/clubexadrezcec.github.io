@@ -233,7 +233,7 @@ header.top #themeToggle{position:static!important;top:auto!important;right:auto!
   const {data,error}=await db.from('attendance').select('player_id,status').eq('attendance_date',date);
   if(error){rows.innerHTML='<div class="empty">Não foi possível carregar a frequência: '+error.message+'</div>';return;}
   const existing=new Map((data||[]).map(a=>[a.player_id,a.status]));
-  rows.innerHTML='<div id="attendanceRowsInner">'+state.players.map(p=>'<div class="attendance-row"><strong>'+p.name.replace(/</g,'&lt;')+'</strong><select data-player="'+p.id+'"><option value="present" '+((existing.get(p.id)||'present')==='present'?'selected':'')+'>Presente</option><option value="absent" '+(existing.get(p.id)==='absent'?'selected':'')+'>Ausente</option><option value="justified" '+(existing.get(p.id)==='justified'?'selected':'')+'>Justificada</option></select></div>').join('')+'</div>';
+  rows.innerHTML='<div id="attendanceRowsInner">'+state.players.filter(p=>p.is_active!==false).map(p=>'<div class="attendance-row"><strong>'+p.name.replace(/</g,'&lt;')+'</strong><select data-player="'+p.id+'"><option value="present" '+((existing.get(p.id)||'present')==='present'?'selected':'')+'>Presente</option><option value="absent" '+(existing.get(p.id)==='absent'?'selected':'')+'>Ausente</option><option value="justified" '+(existing.get(p.id)==='justified'?'selected':'')+'>Justificada</option></select></div>').join('')+'</div>';
  }
  $x('attendanceDate').value=new Date().toLocaleDateString('en-CA');
  $x('attendanceDate').addEventListener('change',loadAttendance);
