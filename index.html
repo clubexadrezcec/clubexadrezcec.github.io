@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f28c28">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Clube de Xadrez do CEC</title>
 <style>
 :root{--bg:#101010;--panel:#1b1b1b;--panel2:#262626;--line:#3b3b3b;--text:#f4f4f4;--muted:#a6a6a6;--gold:#f28c28;--green:#78c69a;--red:#e87979;--blue:#f28c28}
@@ -144,7 +147,7 @@ header.top #themeToggle{position:static!important;top:auto!important;right:auto!
 <section id="players" class="section"><div class="grid"><div class="panel"><h3>Jogadores cadastrados</h3><p class="sub">Todos os participantes do ranking único do clube.</p><div id="playersList"></div></div><div class="panel admin-only" hidden><h3>Novo jogador</h3><p class="sub">Cadastre um participante para começar a registrar partidas.</p><form id="playerForm" class="form"><label>Nome completo<input id="playerName" maxlength="70" placeholder="Nome do jogador" required></label><div class="row"><label>Turma (opcional)<input id="playerClass" maxlength="30" placeholder="Ex.: 8º ano A"></label><label>Idade (opcional)<input id="playerAge" type="number" min="5" max="100" step="1" placeholder="Idade"></label></div><div class="notice" style="margin-top:0">Rating inicial automático: <strong>1000 Elo</strong>. O rating evolui conforme os resultados das partidas.</div><button type="submit">Adicionar jogador</button></form></div></div></section>
 <section id="registration" class="section"><div class="panel"><div class="panelhead"><div><h3>Ficha de inscrição</h3><p class="sub">Preencha os dados do participante e exporte a ficha em formato CSV, compatível com Excel e Google Planilhas.</p></div><span class="pill">Inscrição</span></div><form id="registrationForm" class="form"><label>Nome completo<input id="regName" maxlength="100" autocomplete="name" required placeholder="Nome do participante"></label><div class="row"><label>Nome do responsável<input id="regGuardian" maxlength="100" autocomplete="off" required placeholder="Nome do responsável"></label><label>Telefone do participante<input id="regPhone" type="tel" maxlength="25" autocomplete="tel" required placeholder="(00) 00000-0000"></label></div><div class="row"><label>Telefone do responsável<input id="regGuardianPhone" type="tel" maxlength="25" required placeholder="(00) 00000-0000"></label><label>Ano de nascimento<input id="regBirthYear" type="number" inputmode="numeric" min="1900" max="2026" required placeholder="Ex.: 2012"></label></div><label>Turma<input id="regClass" maxlength="40" required placeholder="Ex.: 8º ano A"></label><fieldset style="border:1px solid var(--line);border-radius:12px;padding:13px;display:grid;gap:10px"><legend style="padding:0 7px;color:var(--muted);font-size:13px;font-weight:700">Experiência com xadrez</legend><label style="display:flex;align-items:center;gap:9px;color:var(--text);font-size:14px"><input type="radio" name="regExperience" value="Aprender do zero" required style="width:auto"> Aprender do zero</label><label style="display:flex;align-items:center;gap:9px;color:var(--text);font-size:14px"><input type="radio" name="regExperience" value="Já sei jogar" style="width:auto"> Já sei jogar</label><label style="display:flex;align-items:center;gap:9px;color:var(--text);font-size:14px"><input type="radio" name="regExperience" value="Jogo há muito tempo" style="width:auto"> Jogo há muito tempo</label></fieldset><div class="notice" style="margin-top:0">Ao clicar em exportar, será baixada uma ficha CSV com os dados preenchidos. Os dados não serão enviados nem salvos automaticamente no site.</div><div style="display:flex;justify-content:flex-start;margin:14px 0 10px"><button type="button" id="printBlankRegistration" class="secondary" style="display:inline-flex!important;visibility:visible!important;opacity:1!important;border:2px solid var(--accent)!important">🖨️ Imprimir ficha em branco</button></div><div class="action-row"><button type="submit">⬇ Exportar ficha (CSV)</button><button type="reset" class="secondary">Limpar formulário</button></div></form></div><div id="registrationPrintSheet" aria-hidden="true"><div class="print-brand">CEC DIOCESANO JANAÚBA</div><h1>CLUBE DE XADREZ</h1><h2>FICHA DE INSCRIÇÃO</h2><p class="print-intro">Preencha todos os campos com letra legível.</p><div class="print-field"><strong>Nome do participante:</strong><span></span></div><div class="print-field"><strong>Nome do responsável:</strong><span></span></div><div class="print-field"><strong>Telefone do participante:</strong><span></span></div><div class="print-field"><strong>Telefone do responsável:</strong><span></span></div><div class="print-field"><strong>Ano de nascimento:</strong><span></span></div><div class="print-field"><strong>Turma:</strong><span></span></div><div class="print-experience"><strong>Experiência com xadrez:</strong><p>☐ Aprender do zero</p><p>☐ Já sei jogar</p><p>☐ Jogo há muito tempo</p></div><div class="print-signature"><span>Assinatura do responsável</span></div></div></section>
 <section id="games" class="section"><div class="panel"><h3>Histórico de partidas</h3><p class="sub">Resultados registrados e variação de rating.</p><div id="gamesList"></div></div></section>
-<section id="tournaments" class="section"><div class="grid"><div class="panel"><h3>Torneios do clube</h3><p class="sub">Organize competições e associe partidas aos eventos.</p><div id="tournamentsList"></div></div><div class="panel admin-only" hidden><h3>Criar torneio</h3><p class="sub">Cadastre o próximo evento do clube.</p><form id="tournamentForm" class="form"><label>Nome do torneio<input id="tournamentName" maxlength="70" placeholder="Ex.: Torneio de Inauguração" required></label><label>Data<input id="tournamentDate" type="date"></label><label>Formato<select id="tournamentFormat"><option value="swiss">Suíço</option><option value="round_robin">Todos contra todos</option><option value="knockout">Eliminatória</option></select></label><button type="submit">Criar torneio</button></form></div></div><div class="panel" style="margin-top:18px"><div class="panelhead"><div><h3>Pareamento automático</h3><p class="sub">Inscreva os jogadores e gere as rodadas do torneio.</p></div><span class="pill">Suíço / Todos contra todos</span></div><div class="form"><label>Selecionar torneio<select id="pairTournament"><option value="">Escolha um torneio</option></select></label><div id="tournamentEnrollment" hidden><div class="enrollment-head"><strong>Selecionar participantes manualmente</strong><span class="sub">Marque apenas os jogadores que participarão deste torneio.</span></div><p id="enrollmentPermission" class="sub" style="margin:6px 0 12px"></p><div id="enrollmentPlayers" class="enrollment-list"></div><div class="row enrollment-actions"><button type="button" id="enrollButton">Inscrever selecionados</button><button type="button" class="secondary" id="generateRoundButton">Gerar próxima rodada</button></div></div></div><div id="pairingsList" style="margin-top:16px"><div class="empty">Selecione um torneio para visualizar os pareamentos.</div></div></div>
+<section id="tournaments" class="section"><div class="grid"><div class="panel"><h3>Torneios do clube</h3><p class="sub">Organize competições e associe partidas aos eventos.</p><div id="tournamentsList"></div></div><div class="panel admin-only" hidden><h3>Criar torneio</h3><p class="sub">Cadastre o próximo evento do clube.</p><form id="tournamentForm" class="form"><label>Nome do torneio<input id="tournamentName" maxlength="70" placeholder="Ex.: Torneio de Inauguração" required></label><label>Data<input id="tournamentDate" type="date"></label><label>Formato<select id="tournamentFormat"><option value="swiss">Suíço</option><option value="round_robin">Todos contra todos</option><option value="knockout">Eliminatória</option></select></label><button type="submit">Criar torneio</button></form></div></div><div class="panel" style="margin-top:18px"><div class="panelhead"><div><h3>Pareamento automático</h3><p class="sub">Inscreva os jogadores e gere as rodadas do torneio.</p></div><span class="pill">Suíço / Todos contra todos</span></div><div class="form"><label>Selecionar torneio<select id="pairTournament"><option value="">Escolha um torneio</option></select></label><div id="tournamentEnrollment" hidden><div class="enrollment-head"><strong>Selecionar participantes manualmente</strong><span class="sub">Marque apenas os jogadores que participarão deste torneio.</span></div><p id="enrollmentPermission" class="sub" style="margin:6px 0 12px"></p><div id="enrollmentPlayers" class="enrollment-list"></div><div class="row enrollment-actions"><button type="button" id="enrollButton">Inscrever selecionados</button><button type="button" class="secondary" id="generateRoundButton">Gerar próxima rodada</button></div></div></div><div id="offlineTournamentStatus" class="sub" style="margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:10px">Verificando armazenamento offline...</div><div class="row" style="margin-top:8px"><button type="button" class="secondary admin-only" id="syncOfflineButton" hidden>Sincronizar alterações offline</button></div><div id="pairingsList" style="margin-top:16px"><div class="empty">Selecione um torneio para visualizar os pareamentos.</div></div></div>
 <div class="panel" style="margin-top:18px"><h3>Classificação do torneio</h3><p class="sub">Pontos, Buchholz, Sonneborn-Berger e vitórias como desempate.</p><select id="standingsTournament" style="width:100%;max-width:420px;background:#121212;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px"><option value="">Selecione um torneio</option></select><div id="standingsTable" style="margin-top:14px"><div class="empty">Selecione um torneio para ver a classificação.</div></div></div>
 <div class="panel" style="margin-top:18px"><h3>Relatórios do clube</h3><p class="sub">Exporte dados para planilhas ou imprima um resumo.</p><div class="action-row"><button type="button" onclick="exportClubReport()">⬇ Exportar CSV</button><button type="button" class="secondary" onclick="window.print()">Imprimir</button></div></div></section>
 <div class="profile-modal" id="profileModal" onclick="if(event.target===this)closePlayerProfile()"><div class="profile-card"><div style="display:flex;justify-content:space-between;gap:10px"><div><div class="eyebrow">Perfil do jogador</div><h2 id="profileName"></h2><p class="sub" id="profileMeta"></p></div><button type="button" class="secondary" onclick="closePlayerProfile()">Fechar ✕</button></div><div class="profile-stats" id="profileStats"></div><h3>Conquistas</h3><div id="profileAchievements"></div><h3>Últimas partidas</h3><div id="profileGames"></div></div></div>
@@ -290,6 +293,8 @@ header.top #themeToggle{position:static!important;top:auto!important;right:auto!
 \n<footer class="footer">Clube de Xadrez do CEC Diocesano Janaúba · Feito para aprender, competir e evoluir.</footer>
 </div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/offline.js"></script>
+<script src="/offline-tournament.js"></script>
 <script>
 const SUPABASE_URL='https://ivjazzuncfpinjvhohuv.supabase.co';
 const SUPABASE_KEY='sb_publishable_zAnjHwtRAVW8i4WKUh3zPA_KSLgfbN3';
@@ -321,26 +326,77 @@ function mapPlayer(p){return {...p,schoolClass:p.school_class||'',age:p.age??nul
 function mapGame(g){return {id:g.id,p1:g.player1_id,p2:g.player2_id,score:Number(g.result),old1:g.player1_rating_before,new1:g.player1_rating_after,old2:g.player2_rating_before,new2:g.player2_rating_after,date:g.played_at,resultText:Number(g.result)===1?playerName(g.player1_id)+' venceu':Number(g.result)===0?playerName(g.player2_id)+' venceu':'Empate',tournamentId:g.tournament_id||'',tournamentName:state.tournaments.find(t=>t.id===g.tournament_id)?.name||'Partida avulsa'};}
 async function loadData(){
   const names=['players','tournaments','tournament_players','rounds','pairings','games'];
-  const results=await Promise.all(names.map(n=>db.from(n).select('*')));
-  for(let i=0;i<results.length;i++){if(results[i].error){if(names[i]==='pairings'&&results[i].error.code==='42P01'){state.pairings=[];continue;}throw results[i].error;}}
-  state.players=(results[0].data||[]).map(mapPlayer);
-  state.tournaments=results[1].data||[];
-  state.tournamentPlayers=results[2].data||[];
-  state.rounds=results[3].data||[];
-  state.pairings=results[4].data||[];
-  state.games=results[5].data||[];
+  let snapshot;
+  if(!navigator.onLine){
+    const cached=window.CECOffline?await window.CECOffline.readSnapshot():null;
+    if(!cached||!cached.data)throw Error('Este dispositivo ainda não tem dados salvos para uso offline. Conecte-se e abra o clube primeiro.');
+    snapshot=cached;
+    const savedAt=cached.savedAt?new Date(cached.savedAt).toLocaleString('pt-BR'):'data anterior';
+    toast('Modo offline: dados locais de '+savedAt+'.');
+  }else try{
+    const results=await Promise.all(names.map(n=>db.from(n).select('*')));
+    for(let i=0;i<results.length;i++){
+      if(results[i].error){
+        if(names[i]==='pairings'&&results[i].error.code==='42P01')continue;
+        throw results[i].error;
+      }
+    }
+    snapshot={
+      players:results[0].data||[],
+      tournaments:results[1].data||[],
+      tournament_players:results[2].data||[],
+      rounds:results[3].data||[],
+      pairings:results[4].data||[],
+      games:results[5].data||[]
+    };
+    if(window.CECOffline){
+      let pending=[];
+      try{pending=await window.CECOffline.listOperations();}catch(cacheError){console.warn('[CEC offline] Fila local indisponível:',cacheError);}
+      const cached=pending.length?await window.CECOffline.readSnapshot():null;
+      if(cached&&cached.data){snapshot=cached.data;toast('Há alterações offline pendentes. Sincronize antes de continuar novas operações.');}
+      else if(!pending.length)await window.CECOffline.saveSnapshot(snapshot);
+    }
+  }catch(error){
+    const cached=window.CECOffline?await window.CECOffline.readSnapshot():null;
+    if(!cached||!cached.data)throw error;
+    snapshot=cached;
+    const savedAt=cached.savedAt?new Date(cached.savedAt).toLocaleString('pt-BR'):'data anterior';
+    toast('Modo offline: exibindo dados sincronizados em '+savedAt+'.');
+  }
+  const data=snapshot.data||snapshot;
+  state.players=(data.players||[]).map(mapPlayer);
+  state.tournaments=data.tournaments||[];
+  state.tournamentPlayers=data.tournament_players||[];
+  state.rounds=data.rounds||[];
+  state.pairings=data.pairings||[];
+  state.games=data.games||[];
   render();
-  if(window.cecLoadAttendance)await window.cecLoadAttendance();
+  if(window.refreshOfflineStatus)await window.refreshOfflineStatus();
+  if(window.cecLoadAttendance&&navigator.onLine&&isStaff()){
+    try{await window.cecLoadAttendance();}catch(error){console.warn('Frequência indisponível:',error);}
+  }
 }
 async function refreshProfile(){
-  currentUser=(await db.auth.getUser()).data.user||null;
+  currentUser=null;
   currentProfile=null;
-  if(currentUser){
-    const {data,error}=await db.from('profiles').select('id,full_name,role').eq('id',currentUser.id).maybeSingle();
-    if(!error)currentProfile=data;
+  try{
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError)throw userError;
+    currentUser=userData.user||null;
+    if(currentUser){
+      const {data,error}=await db.from('profiles').select('id,full_name,role').eq('id',currentUser.id).maybeSingle();
+      if(error)throw error;
+      currentProfile=data;
+      if(currentProfile?.role==='admin'&&window.CECOffline)await window.CECOffline.saveAdminGrant(currentUser,currentProfile);
+    }
+  }catch(error){
+    const restored=window.CECOffline?await window.CECOffline.restoreAdmin(db):null;
+    currentUser=restored?.user||null;
+    currentProfile=restored?.profile||null;
+    console.info('[CEC offline] Perfil online indisponível; restauração administrativa local:',!!restored,error);
   }
   renderAuth();
-  if(isAdmin())await loadUserProfiles();else{userProfiles=[];$('userAccessList').innerHTML='<div class="empty">Apenas administradores podem gerenciar acessos.</div>';}
+  if(isAdmin()&&navigator.onLine)await loadUserProfiles();else{userProfiles=[];$('userAccessList').innerHTML='<div class="empty">'+(isAdmin()?'Gerenciamento de contas exige conexão.':'Apenas administradores podem gerenciar acessos.')+'</div>';}
 }
 function renderAuth(){
   const accessToggle=$('teamAccessToggle');if(accessToggle){accessToggle.textContent=currentUser?'Minha conta':'Entrar';accessToggle.title=currentUser?'Abrir os dados da conta':'Entrar na área da equipe';}
@@ -463,7 +519,7 @@ function renderPairings(){
   }).join('');
 }
 $('pairTournament').addEventListener('change',()=>{renderEnrollmentPlayers();renderPairings();});$('standingsTournament').addEventListener('change',renderTournamentStandings);
-async function guarded(work){if(!isStaff()){toast('Somente administradores e monitores autorizados podem fazer isso.');return;}try{await work();await loadData();}catch(e){toast('Erro: '+e.message);}}
+async function guarded(work,allowOffline=false){if(!isStaff()){toast('Somente administradores e monitores autorizados podem fazer isso.');return;}if(!navigator.onLine&&!isAdmin()){toast('O modo offline de torneios está disponível somente para o administrador autenticado anteriormente.');return;}if(!navigator.onLine&&!allowOffline){toast('Esta função exige internet. No modo offline, somente inscrições, pareamentos e resultados de torneios estão disponíveis.');return;}if(navigator.onLine&&window.CECOffline){let pending=[];try{pending=await window.CECOffline.listOperations();}catch(_cacheError){}if(pending.length){toast('Há alterações offline pendentes. Sincronize-as antes de registrar novas alterações.');return;}}try{await work();await loadData();}catch(e){toast('Erro: '+e.message);}}
 $('playerForm').addEventListener('submit',e=>{e.preventDefault();guarded(async()=>{const name=$('playerName').value.trim();const ageText=$('playerAge').value.trim();const age=ageText===''?null:Number(ageText);if(!name)throw Error('Informe o nome do jogador.');if(state.players.some(p=>p.name.toLowerCase()===name.toLowerCase()))throw Error('Esse jogador já está cadastrado.');if(age!==null&&(!Number.isInteger(age)||age<5||age>100))throw Error('Informe uma idade entre 5 e 100 anos.');const {error}=await db.from('players').insert({name,school_class:$('playerClass').value.trim()||null,age});if(error)throw error;e.target.reset();toast('Jogador cadastrado com 1000 pontos Elo!');});});
 $('tournamentForm').addEventListener('submit',e=>{e.preventDefault();guarded(async()=>{const {error}=await db.from('tournaments').insert({name:$('tournamentName').value.trim(),event_date:$('tournamentDate').value||null,format:$('tournamentFormat').value});if(error)throw error;e.target.reset();toast('Torneio criado!');});});
 $('gameForm').addEventListener('submit',e=>{e.preventDefault();guarded(async()=>{const p1=$('gameP1').value,p2=$('gameP2').value;if(!p1||!p2||p1===p2)throw Error('Escolha dois jogadores diferentes.');const tid=$('gameTournament').value||null,score=Number($('gameResult').value);const {error}=await db.from('games').insert({player1_id:p1,player2_id:p2,tournament_id:tid,result:score});if(error)throw error;if(tid){await addTournamentPoints(tid,p1,p2,score);}e.target.reset();toast('Resultado registrado e Elo atualizado!');});});
@@ -505,6 +561,10 @@ function renderEnrollmentPlayers(){
  if(btn)btn.disabled=!available.length||!staff;
  if(roundBtn)roundBtn.disabled=!staff;
 }
+async function offlineSnapshot(){if(!window.CECOffline)throw Error('Armazenamento offline não carregado.');const saved=await window.CECOffline.readSnapshot();if(!saved||!saved.data)throw Error('Conecte-se primeiro para carregar os dados do torneio neste dispositivo.');return saved.data;}
+async function commitOffline(snapshot,ops){await window.CECOffline.commitLocal(snapshot,ops);state.players=(snapshot.players||[]).map(mapPlayer);state.tournaments=snapshot.tournaments||[];state.tournamentPlayers=snapshot.tournament_players||[];state.rounds=snapshot.rounds||[];state.pairings=snapshot.pairings||[];state.games=snapshot.games||[];render();}
+function offlineOp(table,action,payload,match,expected){return {id:window.CECOffline.makeId(),table,action,payload,match:match||null,expected:expected||null,createdAt:new Date().toISOString()};}
+async function syncOfflineOperations(){if(!navigator.onLine)throw Error('Conecte-se à internet para sincronizar.');const {data:userData,error:userError}=await db.auth.getUser();if(userError||!userData.user)throw Error('Não foi possível validar sua conta no Supabase. Entre novamente como administrador.');const {data:profile,error:profileError}=await db.from('profiles').select('id,full_name,role').eq('id',userData.user.id).maybeSingle();if(profileError||profile?.role!=='admin')throw Error('A sincronização exige uma conta de administrador validada pelo Supabase.');currentUser=userData.user;currentProfile=profile;renderAuth();const ops=await window.CECOffline.listOperations();let done=0;for(const op of ops){if(op.table==='games'&&op.action==='insert'){const {data:existing,error:check}=await db.from('games').select('id,player1_id,player2_id,tournament_id,round_id,result,player1_rating_before,player2_rating_before').eq('id',op.payload.id).maybeSingle();if(check)throw check;if(existing){if(existing.player1_id!==op.payload.player1_id||existing.player2_id!==op.payload.player2_id||existing.tournament_id!==op.payload.tournament_id||existing.round_id!==op.payload.round_id||Number(existing.result)!==Number(op.payload.result)||Number(existing.player1_rating_before)!==Number(op.payload.player1_rating_before)||Number(existing.player2_rating_before)!==Number(op.payload.player2_rating_before))throw Error('O resultado já existe no servidor com dados diferentes. Revisão manual necessária.');}else{const ids=[op.payload.player1_id,op.payload.player2_id];const {data:players,error}=await db.from('players').select('id,rating').in('id',ids);if(error)throw error;for(const id of ids){const p=players.find(x=>x.id===id),expected=op.expectedRatings?.[id];if(!p||Number(p.rating)!==Number(expected))throw Error('Conflito de rating no jogador '+id+'. Sincronização pausada para evitar divergência no Elo.');}const {error:e}=await db.from('games').insert(op.payload);if(e){if(e.code!=='23505')throw e;const {data:duplicate,error:dupCheck}=await db.from('games').select('id,player1_id,player2_id,tournament_id,round_id,result,player1_rating_after,player2_rating_after').eq('id',op.payload.id).maybeSingle();if(dupCheck)throw dupCheck;if(!duplicate||duplicate.player1_id!==op.payload.player1_id||duplicate.player2_id!==op.payload.player2_id||duplicate.tournament_id!==op.payload.tournament_id||duplicate.round_id!==op.payload.round_id||Number(duplicate.result)!==Number(op.payload.result)||Number(duplicate.player1_rating_before)!==Number(op.payload.player1_rating_before)||Number(duplicate.player2_rating_before)!==Number(op.payload.player2_rating_before))throw Error('O resultado já existe no servidor com dados diferentes. Revisão manual necessária.');}}}else if(op.table==='tournament_players'&&op.action==='insert'){const {error}=await db.from(op.table).insert(op.payload);if(error){if(error.code!=='23505')throw error;const {data:existing,error:readError}=await db.from(op.table).select('points').eq('tournament_id',op.payload.tournament_id).eq('player_id',op.payload.player_id).maybeSingle();if(readError)throw readError;if(!existing||Number(existing.points)!==Number(op.payload.points||0))throw Error('A inscrição já existe com pontuação diferente. Revisão manual necessária.');}}else if(op.action==='insert'){const {error}=await db.from(op.table).upsert(op.payload,{onConflict:op.conflict||'id'});if(error)throw error;}else if(op.action==='update'){let shouldUpdate=true;if(op.expected&&op.match){let checkQuery=db.from(op.table).select([...new Set([...Object.keys(op.expected),...Object.keys(op.payload)])].join(','));for(const [k,v] of Object.entries(op.match))checkQuery=checkQuery.eq(k,v);const {data:current,error:readError}=await checkQuery.maybeSingle();if(readError)throw readError;if(!current)throw Error('Registro não encontrado durante a sincronização ('+op.table+').');const same=(a,b)=>a===b||(a!==null&&a!==undefined&&b!==null&&b!==undefined&&Number.isFinite(Number(a))&&Number.isFinite(Number(b))&&Number(a)===Number(b));const already=Object.entries(op.payload).every(([k,v])=>same(current[k],v));if(already)shouldUpdate=false;else for(const [k,v] of Object.entries(op.expected))if(!same(current[k],v))throw Error('Conflito em '+op.table+'. A sincronização foi pausada para não sobrescrever alterações feitas em outro dispositivo.');}if(shouldUpdate){let q=db.from(op.table).update(op.payload);for(const [k,v] of Object.entries(op.match||{}))q=q.eq(k,v);const {error}=await q;if(error)throw error;}}else throw Error('Operação offline desconhecida: '+op.action);await window.CECOffline.removeOperation(op.id);done++;}await loadData();toast(done+' operação(ões) offline sincronizada(s).');}
 async function enrollPlayers(){
  await guarded(async()=>{
   const tid=$('pairTournament').value;if(!tid)throw Error('Selecione um torneio.');
@@ -513,9 +573,8 @@ async function enrollPlayers(){
   const existing=state.tournamentPlayers.filter(x=>x.tournament_id===tid).map(x=>x.player_id);
   const rows=selected.filter(id=>!existing.includes(id)&&state.players.some(p=>p.id===id&&p.is_active!==false)).map(id=>({tournament_id:tid,player_id:id}));
   if(!rows.length)throw Error('Os jogadores selecionados já estão inscritos ou estão inativos.');
-  const {error}=await db.from('tournament_players').insert(rows);if(error)throw error;
-  toast(rows.length+' jogador(es) inscrito(s) no torneio.');
- });
+  if(!navigator.onLine){const snap=await offlineSnapshot(),ops=[];for(const row of rows){snap.tournament_players.push({...row,points:0,buchholz:0});const op=offlineOp('tournament_players','insert',row);op.conflict='tournament_id,player_id';ops.push(op);}await commitOffline(snap,ops);toast(rows.length+' jogador(es) inscritos localmente. Sincronização pendente.');}else{const {error}=await db.from('tournament_players').insert(rows);if(error)throw error;toast(rows.length+' jogador(es) inscrito(s) no torneio.');}
+ },true);
 }
 $('enrollButton').addEventListener('click',enrollPlayers);
 async function generateRound(){
@@ -526,35 +585,23 @@ async function generateRound(){
   if(enrolled.length<2)throw Error('Inscreva pelo menos dois jogadores.');
   const oldRounds=state.rounds.filter(r=>r.tournament_id===tid).sort((a,b)=>b.round_number-a.round_number);
   if(oldRounds.length&&state.pairings.some(p=>p.round_id===oldRounds[0].id&&p.result==null&&!p.is_bye))throw Error('Finalize todos os resultados da rodada atual antes de gerar outra.');
-  const roundNo=(oldRounds[0]?.round_number||0)+1;
-  let pairList=[];
   const prior=state.pairings.filter(p=>state.rounds.some(r=>r.id===p.round_id&&r.tournament_id===tid));
-  if(tournament.format==='round_robin'){
-    let ids=enrolled.map(x=>x.player_id);
-    if(ids.length%2)ids.push(null);
-    const n=ids.length;
-    for(let k=1;k<roundNo;k++){const tail=ids.pop();ids.splice(1,0,tail);}
-    for(let i=0;i<n/2;i++){const a=ids[i],b=ids[n-1-i];if(a&&b)pairList.push(orientPair(a,b,prior));else if(a||b)pairList.push({player1_id:a||b,player2_id:null,is_bye:true});}
-    const tail=ids.pop();ids.splice(1,0,tail);
-  }else{
-    let standings=enrolled.map(x=>({id:x.player_id,points:Number(x.points||0),rating:state.players.find(p=>p.id===x.player_id)?.rating||1000})).sort((a,b)=>b.points-a.points||b.rating-a.rating);
-    const hadBye=new Set(prior.filter(p=>p.is_bye).map(p=>p.player1_id));
-    if(standings.length%2){let byeIndex=-1;for(let i=standings.length-1;i>=0;i--)if(!hadBye.has(standings[i].id)){byeIndex=i;break;}if(byeIndex<0)byeIndex=standings.length-1;const bye=standings.splice(byeIndex,1)[0];pairList.push({player1_id:bye.id,player2_id:null,is_bye:true});}
-    const met=(a,b)=>prior.some(p=>(p.player1_id===a&&p.player2_id===b)||(p.player1_id===b&&p.player2_id===a));
-    while(standings.length){const a=standings.shift();let best=standings.findIndex(b=>!met(a.id,b.id));if(best<0)best=0;const b=standings.splice(best,1)[0];pairList.push(orientPair(a.id,b.id,prior));}
-  }
+  const generated=window.CECTournamentOffline.pairRound({format:tournament.format,enrolled,players:state.players,prior,rounds:oldRounds});
+  const roundNo=generated.roundNo,pairList=generated.pairings;
+  if(!navigator.onLine){const snap=await offlineSnapshot(),roundId=window.CECOffline.makeId();const round={id:roundId,tournament_id:tid,round_number:roundNo,status:'active',created_at:new Date().toISOString()};const rows=pairList.map(p=>({...p,id:window.CECOffline.makeId(),tournament_id:tid,round_id:roundId,result:null,game_id:null}));const ops=[offlineOp('rounds','insert',round),...rows.map(row=>offlineOp('pairings','insert',row))];for(const p of pairList.filter(x=>x.is_bye)){const row=enrolled.find(x=>x.player_id===p.player1_id),oldPoints=Number(row?.points||0),next=oldPoints+1,local=snap.tournament_players.find(x=>x.tournament_id===tid&&x.player_id===p.player1_id);if(local)local.points=next;ops.push(offlineOp('tournament_players','update',{points:next},{tournament_id:tid,player_id:p.player1_id},{points:oldPoints}));}const t=snap.tournaments.find(x=>x.id===tid),oldStatus=t?.status||'planned';if(t)t.status='active';ops.push(offlineOp('tournaments','update',{status:'active'},{id:tid},{status:oldStatus}));snap.rounds.push(round);snap.pairings.push(...rows);await commitOffline(snap,ops);toast('Rodada '+roundNo+' gerada localmente. Sincronização pendente.');return;}
   const {data:round,error:re}=await db.from('rounds').insert({tournament_id:tid,round_number:roundNo,status:'active'}).select().single();if(re)throw re;
   const rows=pairList.map(p=>({...p,tournament_id:tid,round_id:round.id}));
   const {error:pe}=await db.from('pairings').insert(rows);if(pe)throw pe;
   for(const p of pairList.filter(x=>x.is_bye)){const row=enrolled.find(x=>x.player_id===p.player1_id);const {error:e}=await db.from('tournament_players').update({points:Number(row?.points||0)+1}).eq('tournament_id',tid).eq('player_id',p.player1_id);if(e)throw e;}
   const {error:te}=await db.from('tournaments').update({status:'active'}).eq('id',tid);if(te)throw te;
   toast('Rodada '+roundNo+' gerada com sucesso!');
- });
+ },true);
 }
 $('generateRoundButton').addEventListener('click',generateRound);
 async function finishPairing(id,score){
  await guarded(async()=>{
   const pairing=state.pairings.find(p=>p.id===id);if(!pairing||pairing.result!==null)throw Error('Pareamento já finalizado ou não encontrado.');
+  if(!navigator.onLine){const snap=await offlineSnapshot(),tid=pairing.tournament_id,p1=snap.players.find(p=>p.id===pairing.player1_id),p2=snap.players.find(p=>p.id===pairing.player2_id);if(!p1||!p2)throw Error('Dados dos jogadores ausentes no cache local.');const old1=Number(p1.rating||1000),old2=Number(p2.rating||1000),elo=window.CECTournamentOffline.elo(old1,old2,score);const game={id:window.CECOffline.makeId(),player1_id:pairing.player1_id,player2_id:pairing.player2_id,tournament_id:tid,round_id:pairing.round_id,result:score,player1_rating_before:old1,player1_rating_after:elo.r1,player2_rating_before:old2,player2_rating_after:elo.r2,played_at:new Date().toISOString()};const ops=[offlineOp('games','insert',game)];ops[0].expectedRatings={[pairing.player1_id]:old1,[pairing.player2_id]:old2};for(const [p,n] of [[p1,elo.r1],[p2,elo.r2]]){p.rating=n;p.played=Number(p.played||0)+1;if(score===.5)p.draws=Number(p.draws||0)+1;else if((p===p1&&score===1)||(p===p2&&score===0))p.wins=Number(p.wins||0)+1;else p.losses=Number(p.losses||0)+1;}const enrolled=snap.tournament_players.filter(x=>x.tournament_id===tid);for(const [pid,pts] of [[pairing.player1_id,score],[pairing.player2_id,1-score]]){const row=enrolled.find(x=>x.player_id===pid);if(!row)throw Error('Jogador não está inscrito no torneio.');const oldPoints=Number(row.points||0),nextPoints=oldPoints+pts;row.points=nextPoints;ops.push(offlineOp('tournament_players','update',{points:nextPoints},{tournament_id:tid,player_id:pid},{points:oldPoints}));}const local=snap.pairings.find(p=>p.id===id);local.result=score;local.game_id=game.id;ops.push(offlineOp('pairings','update',{result:score,game_id:game.id},{id},{result:null}));const other=snap.pairings.filter(p=>p.round_id===pairing.round_id&&p.id!==id);if(other.every(p=>p.result!==null||p.is_bye)){const r=snap.rounds.find(r=>r.id===pairing.round_id);if(r)r.status='finished';ops.push(offlineOp('rounds','update',{status:'finished'},{id:pairing.round_id},{status:'active'}));}snap.games.push(game);await commitOffline(snap,ops);toast('Resultado salvo localmente; Elo e classificação atualizados neste dispositivo.');return;}
   const {data:game,error}=await db.from('games').insert({player1_id:pairing.player1_id,player2_id:pairing.player2_id,tournament_id:pairing.tournament_id,result:score}).select().single();if(error)throw error;
   await addTournamentPoints(pairing.tournament_id,pairing.player1_id,pairing.player2_id,score);
   const {error:pe}=await db.from('pairings').update({result:score,game_id:game.id}).eq('id',id);if(pe)throw pe;
@@ -562,13 +609,21 @@ async function finishPairing(id,score){
   const other=state.pairings.filter(p=>p.round_id===pairing.round_id&&p.id!==id);
   if(other.every(p=>p.result!==null||p.is_bye)){await db.from('rounds').update({status:'finished'}).eq('id',round.id);}
   toast('Resultado salvo; Elo e classificação atualizados.');
- });
+ },true);
 }
+async function refreshOfflineStatus(){const status=$('offlineTournamentStatus'),button=$('syncOfflineButton');if(!status||!window.CECOffline)return;try{const ops=await window.CECOffline.listOperations();status.textContent=(navigator.onLine?'Conectado':'Sem internet')+' · '+ops.length+' alteração(ões) aguardando sincronização. '+(navigator.onLine?'Para usar sem internet, carregue os dados e entre como administrador antes de desconectar.':'Acesso offline administrativo disponível por até 12 horas após validação online.');if(button){button.hidden=!isAdmin();button.disabled=!navigator.onLine||!ops.length;button.textContent=ops.length?'Sincronizar '+ops.length+' alteração(ões)':'Tudo sincronizado';}}catch(e){status.textContent='Armazenamento offline indisponível: '+e.message;}}
+$('syncOfflineButton')?.addEventListener('click',async()=>{const b=$('syncOfflineButton');b.disabled=true;try{await syncOfflineOperations();}catch(e){toast('Sincronização pausada: '+e.message);}finally{await refreshOfflineStatus();}});
+window.refreshOfflineStatus=refreshOfflineStatus;window.addEventListener('online',refreshOfflineStatus);window.addEventListener('offline',refreshOfflineStatus);
 db.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;if(_event==='PASSWORD_RECOVERY'){$('passwordRecoveryPanel').hidden=false;$('passwordRecoveryPanel').scrollIntoView({behavior:'smooth',block:'center'});$('newPassword').focus();}await refreshProfile();try{await loadData();}catch(e){toast('Falha ao carregar dados: '+e.message);}});
 (async()=>{try{await refreshProfile();await loadData();}catch(e){toast('Falha de conexão: '+e.message);}})();
 
 $('registrationForm').addEventListener('submit',e=>{e.preventDefault();const experience=document.querySelector('input[name="regExperience"]:checked');if(!experience){toast('Marque uma opção de experiência com xadrez.');return;}const year=Number($('regBirthYear').value);if(!Number.isInteger(year)||year<1900||year>2026){toast('Informe um ano de nascimento válido.');return;}const headers=['Nome','Nome do responsável','Telefone','Telefone do responsável','Ano de nascimento','Turma','Experiência com xadrez'];const values=[$('regName').value.trim(),$('regGuardian').value.trim(),$('regPhone').value.trim(),$('regGuardianPhone').value.trim(),String(year),$('regClass').value.trim(),experience.value];const csv=[headers,values].map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(';')).join('\\r\\n');const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='ficha-inscricao-'+values[0].normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);toast('Ficha exportada com sucesso!');});
 
 (()=>{const sheet=document.getElementById('registrationPrintSheet');let parent=null,next=null;document.getElementById('printBlankRegistration').addEventListener('click',()=>{parent=sheet.parentNode;next=sheet.nextSibling;document.body.appendChild(sheet);document.body.classList.add('print-blank-form');window.print();});window.addEventListener('afterprint',()=>{document.body.classList.remove('print-blank-form');if(parent){parent.insertBefore(sheet,next&&next.parentNode===parent?next:null);parent=null;next=null;}});})();
+</script>
+<script>
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("CEC: não foi possível ativar o modo offline.",error)));
+}
 </script>
 </body></html>
