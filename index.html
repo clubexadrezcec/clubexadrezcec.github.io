@@ -573,23 +573,9 @@ async function generateRound(){
   if(enrolled.length<2)throw Error('Inscreva pelo menos dois jogadores.');
   const oldRounds=state.rounds.filter(r=>r.tournament_id===tid).sort((a,b)=>b.round_number-a.round_number);
   if(oldRounds.length&&state.pairings.some(p=>p.round_id===oldRounds[0].id&&p.result==null&&!p.is_bye))throw Error('Finalize todos os resultados da rodada atual antes de gerar outra.');
-  const roundNo=(oldRounds[0]?.round_number||0)+1;
-  let pairList=[];
   const prior=state.pairings.filter(p=>state.rounds.some(r=>r.id===p.round_id&&r.tournament_id===tid));
-  if(tournament.format==='round_robin'){
-    let ids=enrolled.map(x=>x.player_id);
-    if(ids.length%2)ids.push(null);
-    const n=ids.length;
-    for(let k=1;k<roundNo;k++){const tail=ids.pop();ids.splice(1,0,tail);}
-    for(let i=0;i<n/2;i++){const a=ids[i],b=ids[n-1-i];if(a&&b)pairList.push(orientPair(a,b,prior));else if(a||b)pairList.push({player1_id:a||b,player2_id:null,is_bye:true});}
-    const tail=ids.pop();ids.splice(1,0,tail);
-  }else{
-    let standings=enrolled.map(x=>({id:x.player_id,points:Number(x.points||0),rating:state.players.find(p=>p.id===x.player_id)?.rating||1000})).sort((a,b)=>b.points-a.points||b.rating-a.rating);
-    const hadBye=new Set(prior.filter(p=>p.is_bye).map(p=>p.player1_id));
-    if(standings.length%2){let byeIndex=-1;for(let i=standings.length-1;i>=0;i--)if(!hadBye.has(standings[i].id)){byeIndex=i;break;}if(byeIndex<0)byeIndex=standings.length-1;const bye=standings.splice(byeIndex,1)[0];pairList.push({player1_id:bye.id,player2_id:null,is_bye:true});}
-    const met=(a,b)=>prior.some(p=>(p.player1_id===a&&p.player2_id===b)||(p.player1_id===b&&p.player2_id===a));
-    while(standings.length){const a=standings.shift();let best=standings.findIndex(b=>!met(a.id,b.id));if(best<0)best=0;const b=standings.splice(best,1)[0];pairList.push(orientPair(a.id,b.id,prior));}
-  }
+  const generated=window.CECTournamentOffline.pairRound({format:tournament.format,enrolled,players:state.players,prior,rounds:oldRounds});
+  const roundNo=generated.roundNo,pairList=generated.pairings;
   if(!navigator.onLine){const snap=await offlineSnapshot(),roundId=window.CECOffline.makeId();const round={id:roundId,tournament_id:tid,round_number:roundNo,status:'active',created_at:new Date().toISOString()};const rows=pairList.map(p=>({...p,id:window.CECOffline.makeId(),tournament_id:tid,round_id:roundId,result:null,game_id:null}));const ops=[offlineOp('rounds','insert',round),...rows.map(row=>offlineOp('pairings','insert',row))];for(const p of pairList.filter(x=>x.is_bye)){const row=enrolled.find(x=>x.player_id===p.player1_id),next=Number(row?.points||0)+1,local=snap.tournament_players.find(x=>x.tournament_id===tid&&x.player_id===p.player1_id);if(local)local.points=next;ops.push(offlineOp('tournament_players','update',{points:next},{tournament_id:tid,player_id:p.player1_id}));}const t=snap.tournaments.find(x=>x.id===tid);if(t)t.status='active';ops.push(offlineOp('tournaments','update',{status:'active'},{id:tid}));snap.rounds.push(round);snap.pairings.push(...rows);await commitOffline(snap,ops);toast('Rodada '+roundNo+' gerada localmente. Sincronização pendente.');return;}
   const {data:round,error:re}=await db.from('rounds').insert({tournament_id:tid,round_number:roundNo,status:'active'}).select().single();if(re)throw re;
   const rows=pairList.map(p=>({...p,tournament_id:tid,round_id:round.id}));
