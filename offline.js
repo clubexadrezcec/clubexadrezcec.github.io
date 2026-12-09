@@ -1,52 +1,16 @@
-/* CEC Chess — local read-only snapshot storage. No credentials are stored here. */
+/* CEC Chess — IndexedDB cache and durable offline tournament queue. */
 (function(){
-  'use strict';
-  const DB_NAME='cec-chess-offline';
-  const DB_VERSION=1;
-  const STORE='snapshots';
-  function openDb(){
-    return new Promise((resolve,reject)=>{
-      if(!('indexedDB' in window)){reject(new Error('IndexedDB indisponível'));return;}
-      const request=indexedDB.open(DB_NAME,DB_VERSION);
-      request.onupgradeneeded=()=>{
-        const db=request.result;
-        if(!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE);
-      };
-      request.onsuccess=()=>resolve(request.result);
-      request.onerror=()=>reject(request.error||new Error('Não foi possível abrir o armazenamento local.'));
-    });
-  }
-  async function saveSnapshot(data){
-    let db;
-    try{
-      db=await openDb();
-      await new Promise((resolve,reject)=>{
-        const tx=db.transaction(STORE,'readwrite');
-        tx.objectStore(STORE).put({data,savedAt:new Date().toISOString()},'latest');
-        tx.oncomplete=resolve;
-        tx.onerror=()=>reject(tx.error||new Error('Falha ao salvar os dados locais.'));
-        tx.onabort=()=>reject(tx.error||new Error('Salvamento local cancelado.'));
-      });
-      return true;
-    }catch(error){
-      console.warn('[CEC offline] Não foi possível salvar o cache local:',error);
-      return false;
-    }finally{if(db)db.close();}
-  }
-  async function readSnapshot(){
-    let db;
-    try{
-      db=await openDb();
-      return await new Promise((resolve,reject)=>{
-        const tx=db.transaction(STORE,'readonly');
-        const request=tx.objectStore(STORE).get('latest');
-        request.onsuccess=()=>resolve(request.result||null);
-        request.onerror=()=>reject(request.error||new Error('Falha ao ler o cache local.'));
-      });
-    }catch(error){
-      console.warn('[CEC offline] Não foi possível ler o cache local:',error);
-      return null;
-    }finally{if(db)db.close();}
-  }
-  window.CECOffline={saveSnapshot,readSnapshot};
+ 'use strict';
+ const DB='cec-chess-offline', VERSION=2, SNAP='snapshots', OPS='operations', META='meta';
+ function openDb(){return new Promise((resolve,reject)=>{if(!('indexedDB'in window))return reject(Error('IndexedDB indisponível'));const r=indexedDB.open(DB,VERSION);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(SNAP))d.createObjectStore(SNAP);if(!d.objectStoreNames.contains(OPS))d.createObjectStore(OPS,{keyPath:'id'});if(!d.objectStoreNames.contains(META))d.createObjectStore(META);};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error||Error('Falha ao abrir armazenamento local'));});}
+ async function tx(stores,mode,fn){const d=await openDb();try{return await new Promise((resolve,reject)=>{const t=d.transaction(stores,mode);let value;try{value=fn(t);}catch(e){t.abort();reject(e);return;}t.oncomplete=()=>resolve(value);t.onerror=()=>reject(t.error||Error('Falha no armazenamento local'));t.onabort=()=>reject(t.error||Error('Operação local cancelada'));});}finally{d.close();}}
+ async function saveSnapshot(data){try{await tx([SNAP],'readwrite',t=>t.objectStore(SNAP).put({data,savedAt:new Date().toISOString()},'latest'));return true;}catch(e){console.warn('[CEC offline] Cache não salvo',e);return false;}}
+ async function readSnapshot(){try{const d=await openDb();try{return await new Promise((resolve,reject)=>{const t=d.transaction(SNAP,'readonly'),r=t.objectStore(SNAP).get('latest');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}finally{d.close();}}catch(e){console.warn('[CEC offline] Cache indisponível',e);return null;}}
+ async function listOperations(){const d=await openDb();try{return await new Promise((resolve,reject)=>{const t=d.transaction(OPS,'readonly'),r=t.objectStore(OPS).getAll();r.onsuccess=()=>resolve((r.result||[]).sort((a,b)=>a.createdAt.localeCompare(b.createdAt)));r.onerror=()=>reject(r.error);});}finally{d.close();}}
+ async function putOperation(op){return tx([OPS],'readwrite',t=>t.objectStore(OPS).put(op));}
+ async function removeOperation(id){return tx([OPS],'readwrite',t=>t.objectStore(OPS).delete(id));}
+ async function saveAdminGrant(user,profile){if(!user||!profile||profile.role!=='admin'){return;}const grant={userId:user.id,fullName:profile.full_name||'',role:'admin',validatedAt:Date.now(),expiresAt:Date.now()+12*60*60*1000};await tx([META],'readwrite',t=>t.objectStore(META).put(grant,'adminGrant'));}
+ async function restoreAdmin(client){try{const d=await openDb();let grant;try{grant=await new Promise((resolve,reject)=>{const t=d.transaction(META,'readonly'),r=t.objectStore(META).get('adminGrant');r.onsuccess=()=>resolve(r.result||null);r.onerror=()=>reject(r.error);});}finally{d.close();}if(!grant||grant.role!=='admin'||grant.expiresAt<Date.now())return null;const {data}=await client.auth.getSession();const session=data&&data.session;if(!session||session.user.id!==grant.userId)return null;return {user:session.user,profile:{id:grant.userId,full_name:grant.fullName,role:'admin'}};}catch(_){return null;}}
+ function makeId(){if(crypto.randomUUID)return crypto.randomUUID();const a=new Uint8Array(16);crypto.getRandomValues(a);a[6]=(a[6]&15)|64;a[8]=(a[8]&63)|128;const s=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('');return s.slice(0,8)+'-'+s.slice(8,12)+'-'+s.slice(12,16)+'-'+s.slice(16,20)+'-'+s.slice(20);}
+ window.CECOffline={saveSnapshot,readSnapshot,listOperations,putOperation,removeOperation,saveAdminGrant,restoreAdmin,makeId};
 })();
