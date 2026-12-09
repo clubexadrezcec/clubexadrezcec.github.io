@@ -327,7 +327,13 @@ function mapGame(g){return {id:g.id,p1:g.player1_id,p2:g.player2_id,score:Number
 async function loadData(){
   const names=['players','tournaments','tournament_players','rounds','pairings','games'];
   let snapshot;
-  try{
+  if(!navigator.onLine){
+    const cached=window.CECOffline?await window.CECOffline.readSnapshot():null;
+    if(!cached||!cached.data)throw Error('Este dispositivo ainda não tem dados salvos para uso offline. Conecte-se e abra o clube primeiro.');
+    snapshot=cached;
+    const savedAt=cached.savedAt?new Date(cached.savedAt).toLocaleString('pt-BR'):'data anterior';
+    toast('Modo offline: dados locais de '+savedAt+'.');
+  }else try{
     const results=await Promise.all(names.map(n=>db.from(n).select('*')));
     for(let i=0;i<results.length;i++){
       if(results[i].error){
