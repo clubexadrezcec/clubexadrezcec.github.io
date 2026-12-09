@@ -19,6 +19,7 @@
   }
   return {roundNo,pairings:list};
  }
- function pgRound(n){return n<0?-Math.round(-n):Math.round(n);}\n function elo(r1,r2,result,k=32){const e1=1/(1+Math.pow(10,(r2-r1)/400));const e2=1-e1;return {r1:pgRound(r1+k*(result-e1)),r2:pgRound(r2+k*((1-result)-e2))};}
+ function pgRound(n){return n<0?-Math.round(-n):Math.round(n);}
+ function elo(r1,r2,result,k=32){const e1=1/(1+Math.pow(10,(r2-r1)/400));const e2=1-e1;return {r1:pgRound(r1+k*(result-e1)),r2:pgRound(r2+k*((1-result)-e2))};}
  window.CECTournamentOffline={pairRound,elo,balance,orient};
 })();
