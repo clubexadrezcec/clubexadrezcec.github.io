@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f28c28">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Clube de Xadrez do CEC</title>
 <style>
 :root{--bg:#101010;--panel:#1b1b1b;--panel2:#262626;--line:#3b3b3b;--text:#f4f4f4;--muted:#a6a6a6;--gold:#f28c28;--green:#78c69a;--red:#e87979;--blue:#f28c28}
@@ -290,6 +293,7 @@ header.top #themeToggle{position:static!important;top:auto!important;right:auto!
 \n<footer class="footer">Clube de Xadrez do CEC Diocesano Janaúba · Feito para aprender, competir e evoluir.</footer>
 </div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/offline.js"></script>
 <script>
 const SUPABASE_URL='https://ivjazzuncfpinjvhohuv.supabase.co';
 const SUPABASE_KEY='sb_publishable_zAnjHwtRAVW8i4WKUh3zPA_KSLgfbN3';
@@ -321,23 +325,60 @@ function mapPlayer(p){return {...p,schoolClass:p.school_class||'',age:p.age??nul
 function mapGame(g){return {id:g.id,p1:g.player1_id,p2:g.player2_id,score:Number(g.result),old1:g.player1_rating_before,new1:g.player1_rating_after,old2:g.player2_rating_before,new2:g.player2_rating_after,date:g.played_at,resultText:Number(g.result)===1?playerName(g.player1_id)+' venceu':Number(g.result)===0?playerName(g.player2_id)+' venceu':'Empate',tournamentId:g.tournament_id||'',tournamentName:state.tournaments.find(t=>t.id===g.tournament_id)?.name||'Partida avulsa'};}
 async function loadData(){
   const names=['players','tournaments','tournament_players','rounds','pairings','games'];
-  const results=await Promise.all(names.map(n=>db.from(n).select('*')));
-  for(let i=0;i<results.length;i++){if(results[i].error){if(names[i]==='pairings'&&results[i].error.code==='42P01'){state.pairings=[];continue;}throw results[i].error;}}
-  state.players=(results[0].data||[]).map(mapPlayer);
-  state.tournaments=results[1].data||[];
-  state.tournamentPlayers=results[2].data||[];
-  state.rounds=results[3].data||[];
-  state.pairings=results[4].data||[];
-  state.games=results[5].data||[];
+  let snapshot;
+  try{
+    const results=await Promise.all(names.map(n=>db.from(n).select('*')));
+    for(let i=0;i<results.length;i++){
+      if(results[i].error){
+        if(names[i]==='pairings'&&results[i].error.code==='42P01')continue;
+        throw results[i].error;
+      }
+    }
+    snapshot={
+      players:results[0].data||[],
+      tournaments:results[1].data||[],
+      tournament_players:results[2].data||[],
+      rounds:results[3].data||[],
+      pairings:results[4].data||[],
+      games:results[5].data||[]
+    };
+    if(window.CECOffline)await window.CECOffline.saveSnapshot(snapshot);
+  }catch(error){
+    const cached=window.CECOffline?await window.CECOffline.readSnapshot():null;
+    if(!cached||!cached.data)throw error;
+    snapshot=cached;
+    const savedAt=cached.savedAt?new Date(cached.savedAt).toLocaleString('pt-BR'):'data anterior';
+    toast('Modo offline: exibindo dados sincronizados em '+savedAt+'.');
+  }
+  const data=snapshot.data||snapshot;
+  state.players=(data.players||[]).map(mapPlayer);
+  state.tournaments=data.tournaments||[];
+  state.tournamentPlayers=data.tournament_players||[];
+  state.rounds=data.rounds||[];
+  state.pairings=data.pairings||[];
+  state.games=data.games||[];
   render();
-  if(window.cecLoadAttendance)await window.cecLoadAttendance();
+  if(window.cecLoadAttendance&&navigator.onLine&&isStaff()){
+    try{await window.cecLoadAttendance();}catch(error){console.warn('Frequência indisponível:',error);}
+  }
 }
 async function refreshProfile(){
-  currentUser=(await db.auth.getUser()).data.user||null;
+  currentUser=null;
   currentProfile=null;
-  if(currentUser){
-    const {data,error}=await db.from('profiles').select('id,full_name,role').eq('id',currentUser.id).maybeSingle();
-    if(!error)currentProfile=data;
+  try{
+    const {data:userData,error:userError}=await db.auth.getUser();
+    if(userError)throw userError;
+    currentUser=userData.user||null;
+    if(currentUser){
+      const {data,error}=await db.from('profiles').select('id,full_name,role').eq('id',currentUser.id).maybeSingle();
+      if(error)throw error;
+      currentProfile=data;
+    }
+  }catch(error){
+    // Offline access is deliberately read-only. Do not trust a cached role as authorization.
+    currentUser=null;
+    currentProfile=null;
+    console.info('[CEC offline] Perfil não verificado; acesso limitado à consulta.',error);
   }
   renderAuth();
   if(isAdmin())await loadUserProfiles();else{userProfiles=[];$('userAccessList').innerHTML='<div class="empty">Apenas administradores podem gerenciar acessos.</div>';}
@@ -570,5 +611,10 @@ db.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||nul
 $('registrationForm').addEventListener('submit',e=>{e.preventDefault();const experience=document.querySelector('input[name="regExperience"]:checked');if(!experience){toast('Marque uma opção de experiência com xadrez.');return;}const year=Number($('regBirthYear').value);if(!Number.isInteger(year)||year<1900||year>2026){toast('Informe um ano de nascimento válido.');return;}const headers=['Nome','Nome do responsável','Telefone','Telefone do responsável','Ano de nascimento','Turma','Experiência com xadrez'];const values=[$('regName').value.trim(),$('regGuardian').value.trim(),$('regPhone').value.trim(),$('regGuardianPhone').value.trim(),String(year),$('regClass').value.trim(),experience.value];const csv=[headers,values].map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(';')).join('\\r\\n');const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='ficha-inscricao-'+values[0].normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);toast('Ficha exportada com sucesso!');});
 
 (()=>{const sheet=document.getElementById('registrationPrintSheet');let parent=null,next=null;document.getElementById('printBlankRegistration').addEventListener('click',()=>{parent=sheet.parentNode;next=sheet.nextSibling;document.body.appendChild(sheet);document.body.classList.add('print-blank-form');window.print();});window.addEventListener('afterprint',()=>{document.body.classList.remove('print-blank-form');if(parent){parent.insertBefore(sheet,next&&next.parentNode===parent?next:null);parent=null;next=null;}});})();
+</script>
+<script>
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(error=>console.warn("CEC: não foi possível ativar o modo offline.",error)));
+}
 </script>
 </body></html>
