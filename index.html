@@ -335,7 +335,7 @@ function updateConnectionNotice(offline=false){
  notice.textContent=offline?'Você está sem internet. Exibindo a última cópia salva neste dispositivo. Alterações administrativas ficam indisponíveis até a conexão voltar.':'Os dados do clube são armazenados no banco online. O ranking pode ser consultado publicamente; cadastros, resultados e organização dos torneios exigem acesso autorizado.';
 }
 window.addEventListener('offline',()=>{updateConnectionNotice(true);toast('Sem internet: modo de consulta offline ativado.');});
-window.addEventListener('online',()=>{updateConnectionNotice(false);toast('Internet restaurada. Atualizando dados do clube...');loadData().catch(e=>toast('Não foi possível sincronizar: '+e.message));});
+window.addEventListener('online',()=>{updateConnectionNotice(false);toast('Internet restaurada. Atualizando dados do clube...');refreshProfile().catch(()=>{}).then(()=>loadData()).catch(e=>toast('Não foi possível atualizar: '+e.message));});
 async function loadData(){
   const names=['players','tournaments','tournament_players','rounds','pairings','games'];
   try{
@@ -590,8 +590,8 @@ async function finishPairing(id,score){
   toast('Resultado salvo; Elo e classificação atualizados.');
  });
 }
-db.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;if(_event==='PASSWORD_RECOVERY'){$('passwordRecoveryPanel').hidden=false;$('passwordRecoveryPanel').scrollIntoView({behavior:'smooth',block:'center'});$('newPassword').focus();}await refreshProfile();try{await loadData();}catch(e){toast('Falha ao carregar dados: '+e.message);}});
-(async()=>{try{await refreshProfile();await loadData();}catch(e){toast('Falha de conexão: '+e.message);}})();
+db.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;if(_event==='PASSWORD_RECOVERY'){$('passwordRecoveryPanel').hidden=false;$('passwordRecoveryPanel').scrollIntoView({behavior:'smooth',block:'center'});$('newPassword').focus();}try{await refreshProfile();}catch(e){currentProfile=null;}try{await loadData();}catch(e){toast('Falha ao carregar dados: '+e.message);}});
+(async()=>{try{await refreshProfile();}catch(e){currentUser=null;currentProfile=null;}try{await loadData();}catch(e){toast('Sem internet e sem cópia local disponível. Conecte-se para carregar os dados pela primeira vez.');}})();
 
 $('registrationForm').addEventListener('submit',e=>{e.preventDefault();const experience=document.querySelector('input[name="regExperience"]:checked');if(!experience){toast('Marque uma opção de experiência com xadrez.');return;}const year=Number($('regBirthYear').value);if(!Number.isInteger(year)||year<1900||year>2026){toast('Informe um ano de nascimento válido.');return;}const headers=['Nome','Nome do responsável','Telefone','Telefone do responsável','Ano de nascimento','Turma','Experiência com xadrez'];const values=[$('regName').value.trim(),$('regGuardian').value.trim(),$('regPhone').value.trim(),$('regGuardianPhone').value.trim(),String(year),$('regClass').value.trim(),experience.value];const csv=[headers,values].map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(';')).join('\\r\\n');const blob=new Blob(['\\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='ficha-inscricao-'+values[0].normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);toast('Ficha exportada com sucesso!');});
 
